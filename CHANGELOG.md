@@ -1,3 +1,8 @@
+## v0.37.0 (2026-11-30)
+
+#### :rocket: Enhancement
+* [#78](https://github.com/lblod/frontend-lpdc/pull/78) [LPDC-1797] Form updates ([@Windvis](https://github.com/Windvis))
+
 ## v0.36.1 (2026-11-04)
 
 #### :bug: Bug Fix

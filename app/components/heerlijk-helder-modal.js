@@ -110,7 +110,7 @@ export default class HeerlijkHelderModalComponent extends Component {
   }
 
   get isEdited() {
-    return this.draft.trim() !== this.activity.generatedText.trim();
+    return this.draft?.trim() !== this.activity?.generatedText.trim();
   }
 
   get canSave() {

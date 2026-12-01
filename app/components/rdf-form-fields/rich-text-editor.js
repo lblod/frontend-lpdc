@@ -47,6 +47,9 @@ import { placeholder } from '@lblod/ember-rdfa-editor/plugins/placeholder';
 import SimpleInputFieldComponent from '@lblod/ember-submission-form-fields/components/rdf-input-fields/simple-value-input-field';
 import { modifier } from 'ember-modifier';
 import { NamedNode } from 'rdflib';
+import isFeatureEnabled from 'frontend-lpdc/helpers/is-feature-enabled';
+import { service } from '@ember/service';
+import HeerlijkHelderModal from 'frontend-lpdc/components/heerlijk-helder-modal';
 
 export const linkParser = defaultLinkParser({ defaultCountryCode: 'BE' });
 
@@ -83,6 +86,7 @@ const LINK_INPUT_RULE_REGEX = new RegExp(
 export default class RdfFormFieldsRichTextEditorComponent extends SimpleInputFieldComponent {
   @tracked editorController;
   inputId = 'richtext-' + guidFor(this);
+  @service modals;
 
   forceOpenLinksInNewTab = forceOpenLinksInNewTab;
 
@@ -165,6 +169,31 @@ export default class RdfFormFieldsRichTextEditorComponent extends SimpleInputFie
   handleRdfaEditorInit(editorController) {
     this.editorController = editorController;
     this.setEditorValue();
+  }
+
+  get showRewriteButton() {
+    return !this.args.show && isFeatureEnabled('heerlijkHelder');
+  }
+
+  @action
+  async heerlijkHelderRewrite(e) {
+    e.preventDefault();
+    const result = await this.modals.open(HeerlijkHelderModal, {
+      subject: this.args.sourceNode.value,
+      predicate: this.args.field.path,
+      fieldLabel: this.args.field.label,
+      originalValue: this.value,
+      editor: {
+        schema: this.schema,
+        plugins: this.plugins,
+        nodeViews: this.nodeViews,
+      },
+    });
+
+    if (result?.text !== undefined) {
+      this.updateValueInStore(result.text);
+      this.setEditorValue();
+    }
   }
 
   @action

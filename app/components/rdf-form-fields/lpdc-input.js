@@ -2,9 +2,13 @@ import SimpleInputFieldComponent from '@lblod/ember-submission-form-fields/compo
 import { guidFor } from '@ember/object/internals';
 import { action } from '@ember/object';
 import { NamedNode } from 'rdflib';
+import isFeatureEnabled from 'frontend-lpdc/helpers/is-feature-enabled';
+import { service } from '@ember/service';
+import HeerlijkHelderModal from 'frontend-lpdc/components/heerlijk-helder-modal';
 
 export default class LpdcInputComponent extends SimpleInputFieldComponent {
   inputId = 'input-' + guidFor(this);
+  @service modals;
 
   get helpText() {
     return this.isLinkedToConcept
@@ -22,6 +26,29 @@ export default class LpdcInputComponent extends SimpleInputFieldComponent {
   updateValueInStore(values) {
     this.value = values[0] || '';
     super.updateValue(this.value);
+  }
+
+  get showRewriteButton() {
+    return (
+      !this.args.show &&
+      isFeatureEnabled('heerlijkHelder') &&
+      this.args.field.path !== 'http://schema.org/url'
+    );
+  }
+
+  @action
+  async heerlijkHelderRewrite(e) {
+    e.preventDefault();
+    const result = await this.modals.open(HeerlijkHelderModal, {
+      subject: this.args.sourceNode.value,
+      predicate: this.args.field.path,
+      fieldLabel: this.args.field.label,
+      originalValue: this.value,
+    });
+
+    if (result?.text !== undefined) {
+      this.updateValueInStore([result.text.trim()]);
+    }
   }
 
   get isLinkedToConcept() {

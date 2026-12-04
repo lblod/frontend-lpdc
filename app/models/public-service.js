@@ -85,6 +85,7 @@ export default class PublicServiceModel extends Model {
   @hasMany('source-document', {
     async: true,
     inverse: 'instances',
+    polymorphic: true,
   })
   sourceDocuments;
 

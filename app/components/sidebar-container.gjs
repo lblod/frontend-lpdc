@@ -14,6 +14,11 @@ import { eq } from 'ember-truth-helpers';
         <div class="au-c-sidebar__content">
           {{yield to="sidebar"}}
         </div>
+        {{#if (has-block "sidebarFooter")}}
+          <div class="au-o-box au-o-box--small">
+            {{yield to="sidebarFooter"}}
+          </div>
+        {{/if}}
       </div>
     </div>
 

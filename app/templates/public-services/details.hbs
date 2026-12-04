@@ -73,25 +73,25 @@
           <:title>
             <span class="au-u-flex au-u-flex--between">
               Relevante brondocumenten
-              {{#if this.linkedDecisions.length}}
+              {{#if this.linkedSourceDocuments.length}}
                 <AuButton
                   @icon="pencil"
                   @skin="link"
                   class="au-u-flex-shrink-0"
-                  {{on "click" this.linkDecision}}
+                  {{on "click" this.linkSourceDocument}}
                 >Bewerken</AuButton>
               {{/if}}
             </span>
           </:title>
           <:content>
             <div class="au-u-flex au-u-flex--column">
-              {{#if this.linkedDecisions.length}}
+              {{#if this.linkedSourceDocuments.length}}
                 <AuButton
                   @skin="link"
-                  {{on "click" this.openDecisionView}}
-                >{{this.linkedDecisions.length}}
+                  {{on "click" this.openSourceDocumentView}}
+                >{{this.linkedSourceDocuments.length}}
                   {{if
-                    (eq this.linkedDecisions.length 1)
+                    (eq this.linkedSourceDocuments.length 1)
                     "brondocument"
                     "brondocumenten"
                   }}</AuButton>
@@ -99,7 +99,7 @@
                 <AuButton
                   @icon="link"
                   @skin="link"
-                  {{on "click" this.linkDecision}}
+                  {{on "click" this.linkSourceDocument}}
                 >Koppelen</AuButton>
               {{/if}}
             </div>
@@ -221,10 +221,10 @@
 
   <:content>
     <SidebarContainer
-      @size={{if this.isDecisionViewOpen "large" "medium"}}
-      @collapsed={{not (or this.isFeedbackOpen this.isDecisionViewOpen)}}
+      @size={{if this.isSourceDocumentViewOpen "large" "medium"}}
+      @collapsed={{not (or this.isFeedbackOpen this.isSourceDocumentViewOpen)}}
       @reverse={{true}}
-      @hidden={{not (or this.hasFeedback this.isDecisionViewOpen)}}
+      @hidden={{not (or this.hasFeedback this.isSourceDocumentViewOpen)}}
     >
       <:content>
         {{outlet}}
@@ -275,7 +275,7 @@
             <div
               class="au-u-padding-top
                 {{if
-                  this.isDecisionViewOpen
+                  this.isSourceDocumentViewOpen
                   'u-border-divider u-border-divider--right'
                 }}"
             >
@@ -296,11 +296,11 @@
             </div>
           {{/if}}
 
-          {{#if this.isDecisionViewOpen}}
-            <DecisionDetail
-              @publicService={{@model.publicService}}
-              @decisions={{this.linkedDecisions}}
-              @onClose={{this.closeDecisionView}}
+          {{#if this.isSourceDocumentViewOpen}}
+            <SourceDocumentDetail
+              @sourceDocuments={{this.linkedSourceDocuments}}
+              @onEdit={{this.linkSourceDocument}}
+              @onClose={{this.closeSourceDocumentView}}
             />
           {{/if}}
         </div>

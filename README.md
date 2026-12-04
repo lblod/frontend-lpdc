@@ -11,6 +11,7 @@ The [mu-semtech/static-file-service](https://github.com/mu-semtech/static-file-s
 | Name                         | Description                                                                        |
 | ---------------------------- | ---------------------------------------------------------------------------------- |
 | `EMBER_FUSIES`               | Toggle fusies                                                                      |
+| `EMBER_HEERLIJK_HELDER`      | Toggle "Heerlijk Helder"                                                           |
 | `EMBER_IPDC_URL`             | Link to the IPDC application                                                       |
 | `EMBER_LOKET_URL`            | Link to the Loket application                                                      |
 | `EMBER_ANNOUNCEMENT_MESSAGE` | A text that will be displayed in an announcement banner, eg. to announce down-time |

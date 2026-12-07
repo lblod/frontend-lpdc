@@ -644,7 +644,7 @@ class UploadSourceDocumentStep extends Component {
 
             <div>
               <AuLabel for="source-document-attachment">
-                Voeg document(en) toe (*.doc, *.pdf)
+                Voeg document(en) toe (*.docx, *.pdf, *.odt)
               </AuLabel>
               {{#each this.uploadedFiles as |file|}}
                 <AuFileCard
@@ -656,7 +656,7 @@ class UploadSourceDocumentStep extends Component {
               {{/each}}
               <AuFileUpload
                 id="source-document-attachment"
-                @accept=".doc,.pdf"
+                @accept=".docx,.pdf,.odt"
                 @maxFileSizeMB={{1024}}
                 @multiple={{true}}
                 @onUpload={{this.uploadFile}}

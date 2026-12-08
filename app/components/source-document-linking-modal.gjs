@@ -73,12 +73,9 @@ class LinkSourceDocumentStep extends Component {
     );
   });
 
-  linkedSourceDocuments = trackedMap(
-    [...this.args.linkedSourceDocuments].map((sourceDocument) => [
-      sourceDocument.id,
-      sourceDocument,
-    ]),
-  );
+  get linkedSourceDocuments() {
+    return this.args.selection;
+  }
 
   isLinked = (sourceDocument) => {
     return this.linkedSourceDocuments.has(sourceDocument.id);
@@ -112,6 +109,7 @@ class LinkSourceDocumentStep extends Component {
 
   @cached
   get sourceDocuments() {
+    this.args.isProcessingUpload;
     return getPromiseState(querySourceDocuments(this.store, this.filters));
   }
 
@@ -564,14 +562,9 @@ class UploadSourceDocumentStep extends Component {
         file: downloadedFiles[i],
       })),
     ];
-    await Promise.all(
+    const createdSourceDocuments = await Promise.all(
       sourceDocuments.map((sourceDocument) =>
-        this.store
-          .createRecord('source-document', {
-            ...sourceDocument,
-            instances: [this.args.publicService],
-          })
-          .save(),
+        this.store.createRecord('source-document', sourceDocument).save(),
       ),
     );
     const inputContainer = this.store.createRecord('data-container', {
@@ -594,7 +587,7 @@ class UploadSourceDocumentStep extends Component {
     // clear the files that are used for the job so unused ones get cleaned up from the server
     this.uploadedFiles = trackedArray([]);
 
-    this.args.onSaved(scheduledJob); // returns to the overview and polls the job
+    this.args.onSaved(scheduledJob, createdSourceDocuments); // returns to the overview and polls the job
   });
 
   // Cleanup any files that are not used
@@ -698,6 +691,13 @@ export default class SourceDocumentLinkingModalComponent extends Component {
     return this.publicService.hasMany('sourceDocuments').value();
   }
 
+  selection = trackedMap(
+    [...this.linkedSourceDocuments].map((sourceDocument) => [
+      sourceDocument.id,
+      sourceDocument,
+    ]),
+  );
+
   @action
   showAddDocument() {
     this.isAddingDocument = true;
@@ -709,8 +709,8 @@ export default class SourceDocumentLinkingModalComponent extends Component {
   }
 
   @action
-  handleDocumentAdded(job) {
-    this.pollJob.perform(job);
+  handleDocumentAdded(job, sourceDocuments) {
+    this.pollJob.perform(job, sourceDocuments);
     this.showLinkSourceDocuments();
   }
 
@@ -733,10 +733,10 @@ export default class SourceDocumentLinkingModalComponent extends Component {
     }
   }
 
-  pollJob = task(async (job) => {
+  pollJob = task(async (job, sourceDocuments) => {
     const loadingToast = this.toaster.loading(
       'Het brondocument wordt verwerkt. Dit kan even duren.',
-      'Brondocument upload',
+      'Brondocument(en) upload',
     );
 
     try {
@@ -748,20 +748,27 @@ export default class SourceDocumentLinkingModalComponent extends Component {
         job.status === JOB_STATUS.SCHEDULED
       );
 
-      if (job.status === JOB_STATUS.SUCCESS) {
+      // Uploads are only linked when the user saves, select the succesful uploads
+      await Promise.all(sourceDocuments.map((doc) => doc.reload()));
+      const succesfulUploads = sourceDocuments.filter(
+        (doc) => doc.extractedHtml,
+      );
+      const failedUploads = sourceDocuments.filter((doc) => !doc.extractedHtml);
+      succesfulUploads.forEach((doc) => this.selection.set(doc.id, doc));
+
+      const titles = (docs) => docs.map((doc) => doc.title).join(', ');
+      if (succesfulUploads.length) {
         this.toaster.success(
-          'Het brondocument is succesvol verwerkt en is beschikbaar in de tabel',
-          'Brondocument upload',
+          `Volgende documenten zijn verwerkt en geselecteerd in de tabel: ${titles(succesfulUploads)}..`,
+          'Brondocument(en) upload',
           { timeOut: 5000 },
         );
-        await this.publicService.sourceDocuments.reload();
-        return;
-      } else if (job.status === JOB_STATUS.FAILED) {
+      }
+      if (failedUploads.length) {
         this.toaster.error(
-          'Het verwerken van het brondocument is mislukt, gelieve opnieuw te proberen',
-          'Brondocument upload',
+          `Volgende documenten konden niet verwerkt worden: ${titles(failedUploads)}. Controleer of de link of het bestand naar een geldig document verwijst en probeer opnieuw.`,
+          'Brondocument(en) upload',
         );
-        return;
       }
     } finally {
       this.toaster.close(loadingToast);
@@ -774,11 +781,12 @@ export default class SourceDocumentLinkingModalComponent extends Component {
         @onBack={{this.showLinkSourceDocuments}}
         @onSaved={{this.handleDocumentAdded}}
         @onClose={{@close}}
-        @publicService={{this.publicService}}
       />
     {{else}}
       <LinkSourceDocumentStep
         @linkedSourceDocuments={{this.linkedSourceDocuments}}
+        @selection={{this.selection}}
+        @isProcessingUpload={{this.pollJob.isRunning}}
         @onLink={{this.saveLinkedSourceDocuments}}
         @onAddDocument={{this.showAddDocument}}
         @onClose={{@close}}

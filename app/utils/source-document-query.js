@@ -31,6 +31,11 @@ export function buildSourceDocumentQuery({
     query['filter[:or:][:has:file]'] = true;
   }
 
+  // Hide own uploads that have no extracted html (still processing or failed to convert), resolutions never have a file.
+  // A separately named :or: group is combined with the group above using AND.
+  query['filter[:or:converted:][:has-no:file]'] = true;
+  query['filter[:or:converted:][:has:extracted-html]'] = true;
+
   if (ids) {
     query['filter[:id:]'] = ids.join(',');
   }

@@ -229,3 +229,7 @@ $au-pill-border-color-feedback: #2da4aa !default;
 .u-whitespace-pre-line {
   white-space: pre-line;
 }
+
+.au-c-toaster .au-c-alert__content {
+  overflow-wrap: anywhere;
+}

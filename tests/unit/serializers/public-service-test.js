@@ -21,8 +21,18 @@ module('Unit | Serializer | public service', function (hooks) {
         relationships: {
           concept: { data: { id: '1', type: 'conceptual-public-service' } },
           status: { data: { id: '1', type: 'concept' } },
+          sourceDocuments: {
+            data: [
+              { id: '1', type: 'source-document' },
+              { id: '2', type: 'resolution' },
+            ],
+          },
         },
       },
+      included: [
+        { id: '1', type: 'source-document' },
+        { id: '2', type: 'resolution' },
+      ],
     });
 
     let record = store.peekRecord('public-service', '1');
@@ -30,10 +40,10 @@ module('Unit | Serializer | public service', function (hooks) {
 
     let serializedRecord = record.serialize();
     let serializedAttributeNames = Object.keys(
-      serializedRecord.data.attributes,
+      serializedRecord.data.attributes ?? {},
     );
     let serializedRelationshipNames = Object.keys(
-      serializedRecord.data.relationships,
+      serializedRecord.data.relationships ?? {},
     );
 
     for (let attribute of serializedAttributeNames) {
@@ -49,5 +59,14 @@ module('Unit | Serializer | public service', function (hooks) {
         'The relationship is allowed to be serialized',
       );
     }
+
+    assert.deepEqual(
+      serializedRecord.data.relationships['source-documents'].data,
+      [
+        { id: '1', type: 'source-documents' },
+        { id: '2', type: 'resolutions' },
+      ],
+      'The linked source documents are serialized with their own type',
+    );
   });
 });

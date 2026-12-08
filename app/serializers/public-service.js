@@ -1,13 +1,6 @@
 import ApplicationSerializer from './application';
 
-export const ALLOWED_FIELDS = [
-  'concept',
-  'date-modified',
-  'dateModified',
-  'status',
-  'review-status',
-  'reviewStatus',
-];
+export const ALLOWED_FIELDS = ['sourceDocuments', 'source-documents'];
 
 export default class PublicServiceSerializer extends ApplicationSerializer {
   serializeAttribute(snapshot, json, attributeName) {
@@ -24,7 +17,7 @@ export default class PublicServiceSerializer extends ApplicationSerializer {
 
   serializeHasMany(snapshot, json, relationship) {
     if (ALLOWED_FIELDS.includes(relationship.key)) {
-      super.serializeBelongsTo(...arguments);
+      super.serializeHasMany(...arguments);
     }
   }
 }

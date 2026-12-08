@@ -113,13 +113,15 @@ export default class PublicServicesDetailsController extends Controller {
 
   @action
   async linkSourceDocument() {
-    await this.modals.open(SourceDocumentLinkingModalComponent, {
+    const linked = await this.modals.open(SourceDocumentLinkingModalComponent, {
       publicService: this.model.publicService,
     });
 
-    // if no sourceDocuments are linked anymore close the view
-    if (!this.linkedSourceDocuments?.length)
-      this.isSourceDocumentViewOpen = false;
+    if (!this.linkedSourceDocuments?.length) {
+      this.isSourceDocumentViewOpen = false; // if no sourceDocuments are linked anymore close the view
+    } else if (linked === true) {
+      this.openSourceDocumentView(); // if a sourceDocument was linked, open the view
+    }
   }
 
   @action

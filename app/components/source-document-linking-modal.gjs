@@ -36,6 +36,7 @@ import { querySourceDocuments } from 'frontend-lpdc/utils/source-document-query'
 import ResolutionModel from 'frontend-lpdc/models/resolution';
 import { format } from 'date-fns';
 import { EXECUTIVE_ORGANEN } from 'frontend-lpdc/models/governing-body-classification-code';
+import { not } from 'ember-truth-helpers';
 
 class LinkSourceDocumentStep extends Component {
   @service currentSession;
@@ -67,7 +68,6 @@ class LinkSourceDocumentStep extends Component {
       sort: ':no-case:name',
       'page[size]': 1000,
     });
-    console.log('governingBodies', governingBodies);
     this.governingBodies = governingBodies.filter(
       (g) => !EXECUTIVE_ORGANEN.includes(g.belongsTo('classification').id()),
     );
@@ -132,17 +132,16 @@ class LinkSourceDocumentStep extends Component {
     }
   }
 
-  @action
-  async linkSourceDocuments() {
+  linkSourceDocuments = dropTask(async () => {
     const isLinked = await this.args.onLink([
       ...this.linkedSourceDocuments.values(),
     ]);
 
     // keep the modal open on failure so the selection isn't lost
     if (isLinked) {
-      this.args.onClose();
+      this.args.onClose(true);
     }
-  }
+  });
 
   searchTask = restartableTask(async (searchValue) => {
     await timeout(500);
@@ -206,10 +205,21 @@ class LinkSourceDocumentStep extends Component {
     this.resetPagination();
   }
 
+  get hasSelectionChanged() {
+    const originalIds = new Set(
+      [...this.args.linkedSourceDocuments].map((doc) => doc.id),
+    );
+    return (
+      originalIds.size !== this.linkedSourceDocuments.size ||
+      [...this.linkedSourceDocuments.keys()].some((id) => !originalIds.has(id))
+    );
+  }
+
   <template>
     <AuModal
       @modalOpen={{true}}
       @closeModal={{@onClose}}
+      @closable={{not this.linkSourceDocuments.isRunning}}
       @padding="none"
       @size="large"
       @title="Relevante brondocumenten koppelen"
@@ -428,10 +438,19 @@ class LinkSourceDocumentStep extends Component {
       </Modal.Body>
       <Modal.Footer>
         <AuButtonGroup class="au-u-flex--row-reverse">
-          <AuButton {{on "click" this.linkSourceDocuments}}>
+          <AuButton
+            @disabled={{not this.hasSelectionChanged}}
+            @loading={{this.linkSourceDocuments.isRunning}}
+            @loadingMessage="Aan het koppelen"
+            {{on "click" (perform this.linkSourceDocuments)}}
+          >
             Koppelen
           </AuButton>
-          <AuButton @skin="secondary" {{on "click" @onClose}}>
+          <AuButton
+            @skin="secondary"
+            @disabled={{this.linkSourceDocuments.isRunning}}
+            {{on "click" @onClose}}
+          >
             Annuleren
           </AuButton>
         </AuButtonGroup>
@@ -696,39 +715,22 @@ export default class SourceDocumentLinkingModalComponent extends Component {
   }
 
   @action
-  // The public service serializer only sends a few fields, so the links are saved
-  // through the relationship endpoint, which only touches this relationship
   async saveLinkedSourceDocuments(sourceDocuments) {
-    const response = await fetch(
-      `/public-services/${this.publicService.id}/links/source-documents`,
-      {
-        method: 'PATCH',
-        headers: {
-          Accept: 'application/vnd.api+json',
-          'Content-Type': 'application/vnd.api+json',
-        },
-        body: JSON.stringify({
-          data: sourceDocuments.map((sourceDocument) => ({
-            type:
-              sourceDocument instanceof ResolutionModel
-                ? 'resolutions'
-                : 'source-documents',
-            id: sourceDocument.id,
-          })),
-        }),
-      },
-    );
+    const previousSourceDocuments = [...this.linkedSourceDocuments];
+    this.publicService.sourceDocuments = sourceDocuments;
 
-    if (!response.ok) {
+    try {
+      await this.publicService.save();
+      return true;
+    } catch {
+      // restore the previous links as fallback
+      this.publicService.sourceDocuments = previousSourceDocuments;
       this.toaster.error(
         'De documenten konden niet gekoppeld worden, gelieve opnieuw te proberen',
         'Koppelen mislukt',
       );
       return false;
     }
-
-    await this.publicService.hasMany('sourceDocuments').reload();
-    return true;
   }
 
   pollJob = task(async (job) => {

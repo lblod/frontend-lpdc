@@ -35,6 +35,7 @@ import AuDataTableThSortableReverseSortIndicated from './au-data-table-th-sortab
 import { querySourceDocuments } from 'frontend-lpdc/utils/source-document-query';
 import ResolutionModel from 'frontend-lpdc/models/resolution';
 import { format } from 'date-fns';
+import { EXECUTIVE_ORGANEN } from 'frontend-lpdc/models/governing-body-classification-code';
 
 class LinkSourceDocumentStep extends Component {
   @service currentSession;
@@ -59,12 +60,17 @@ class LinkSourceDocumentStep extends Component {
 
   loadGoverningBodies = task(async () => {
     const governingBodies = await this.store.query('governing-body', {
-      'filter[administrative-unit][:uri:]': this.currentSession.group.uri,
+      'filter[administrative-unit][werkingsgebied][bestuurseenheid][:uri:]':
+        this.currentSession.group.uri,
       'filter[:has:has-time-specializations]': true,
+      include: 'classification',
       sort: ':no-case:name',
       'page[size]': 1000,
     });
-    this.governingBodies = [...governingBodies];
+    console.log('governingBodies', governingBodies);
+    this.governingBodies = governingBodies.filter(
+      (g) => !EXECUTIVE_ORGANEN.includes(g.belongsTo('classification').id()),
+    );
   });
 
   linkedSourceDocuments = trackedMap(
@@ -99,6 +105,7 @@ class LinkSourceDocumentStep extends Component {
       from: this.from,
       to: this.to,
       ids: this.showSelectedOnly ? this.selectedIds : undefined,
+      administrativeUnitUri: this.currentSession.group.uri,
       uploadedOnly: this.uploadedOnly,
     };
   }
@@ -211,15 +218,15 @@ class LinkSourceDocumentStep extends Component {
       <Modal.Body>
         <SidebarContainer @scroll={{true}}>
           <:sidebar>
-            <div class="au-o-box au-o-box--small au-o-flow">
+            <div class="au-o-box au-o-box--small au-o-flow au-o-flow--tiny">
               <div>
                 <AuHeading
                   @level="2"
                   @skin="4"
                   class="au-u-margin-bottom-small"
                 >Filters</AuHeading>
-                <AuLabel for="search-source-documents" @inline={{true}}>Zoek op
-                  titel of trefwoord</AuLabel>
+                <AuLabel for="search-source-documents">Zoek op titel of
+                  trefwoord</AuLabel>
                 <AuInput
                   @value={{this.search}}
                   @icon="search"
@@ -228,10 +235,9 @@ class LinkSourceDocumentStep extends Component {
                   class="au-c-input au-c-input--block"
                   {{on "input" (perform this.searchTask value="target.value")}}
                 />
-                <AuLabel
-                  for="governing-bodies"
-                  @inline={{true}}
-                >Bestuursorgaan</AuLabel>
+              </div>
+              <div>
+                <AuLabel for="governing-bodies">Bestuursorgaan</AuLabel>
                 <PowerSelectMultiple
                   id="governing-bodies"
                   @searchEnabled={{true}}
@@ -243,37 +249,39 @@ class LinkSourceDocumentStep extends Component {
                 >
                   {{governingBody.name}}
                 </PowerSelectMultiple>
-                <AuLabel @inline={{true}}>Periode</AuLabel>
-                <div
-                  class="au-u-flex au-u-flex--vertical-center au-u-flex--spaced-small au-u-margin-bottom-small"
-                >
-                  <AuLabel
-                    for="period-from"
-                    class="au-u-margin-bottom-none"
-                  >Van</AuLabel>
-                  <AuDatePicker
-                    @id="period-from"
-                    @value={{this.from}}
-                    @max={{this.today}}
-                    @onChange={{fn this.updateTimeRange "from"}}
-                    class="au-u-flex-grow"
-                  />
-                </div>
-                <div
-                  class="au-u-flex au-u-flex--vertical-center au-u-flex--spaced-small"
-                >
-                  <AuLabel
-                    for="period-to"
-                    class="au-u-margin-bottom-none"
-                  >Tot</AuLabel>
-                  <AuDatePicker
-                    @id="period-to"
-                    @value={{this.to}}
-                    @max={{this.today}}
-                    @onChange={{fn this.updateTimeRange "to"}}
-                  />
-                </div>
-                <AuLabel @inline={{true}}>Toon enkel</AuLabel>
+              </div>
+              <AuLabel @inline={{true}}>Periode</AuLabel>
+              <div
+                class="au-u-flex au-u-flex--vertical-center au-u-flex--spaced-small au-u-margin-bottom-small"
+              >
+                <AuLabel
+                  for="period-from"
+                  class="au-u-margin-bottom-none"
+                >Van</AuLabel>
+                <AuDatePicker
+                  @id="period-from"
+                  @value={{this.from}}
+                  @max={{this.today}}
+                  @onChange={{fn this.updateTimeRange "from"}}
+                  class="au-u-flex-grow"
+                />
+              </div>
+              <div
+                class="au-u-flex au-u-flex--vertical-center au-u-flex--spaced-small"
+              >
+                <AuLabel
+                  for="period-to"
+                  class="au-u-margin-bottom-none"
+                >Tot</AuLabel>
+                <AuDatePicker
+                  @id="period-to"
+                  @value={{this.to}}
+                  @max={{this.today}}
+                  @onChange={{fn this.updateTimeRange "to"}}
+                />
+              </div>
+              <div class="au-u-margin-top-small">
+                <AuLabel>Toon enkel</AuLabel>
                 <AuCheckbox
                   @checked={{this.uploadedOnly}}
                   @onChange={{this.setUploadedOnly}}

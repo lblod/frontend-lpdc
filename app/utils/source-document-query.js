@@ -15,12 +15,21 @@ export function buildSourceDocumentQuery({
   from,
   to,
   ids,
+  administrativeUnitUri,
   uploadedOnly = false,
 }) {
   const query = {
     'page[number]': page,
     'page[size]': size,
   };
+
+  if (administrativeUnitUri) {
+    // Filter on governingBodies in the same werkingsgebied as the logged in user AND show their own uploads
+    query[
+      'filter[:or:][passed-by][is-time-specialization-of][administrative-unit][werkingsgebied][bestuurseenheid][:uri:]'
+    ] = administrativeUnitUri;
+    query['filter[:or:][:has:file]'] = true;
+  }
 
   if (ids) {
     query['filter[:id:]'] = ids.join(',');

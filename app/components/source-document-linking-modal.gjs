@@ -33,7 +33,6 @@ import AuPill from '@appuniversum/ember-appuniversum/components/au-pill';
 import AuInput from '@appuniversum/ember-appuniversum/components/au-input';
 import AuDataTableThSortableReverseSortIndicated from './au-data-table-th-sortable-reverse-sort-indicated';
 import {
-  queryAllMatchingSourceDocuments,
   querySourceDocuments,
 } from 'frontend-lpdc/utils/source-document-query';
 import ResolutionModel from 'frontend-lpdc/models/resolution';
@@ -114,28 +113,6 @@ class LinkSourceDocumentStep extends Component {
   get visibleSourceDocuments() {
     return [...(this.sourceDocuments.value ?? [])];
   }
-
-  get allVisibleSourceDocumentsLinked() {
-    const documents = this.visibleSourceDocuments;
-    return documents.length > 0 && documents.every(this.isLinked);
-  }
-
-  toggleAllSourceDocuments = dropTask(async () => {
-    // if everything (visible) was selected we deselect, otherwise we select everything
-    const shouldDeselect = this.allVisibleSourceDocumentsLinked;
-    const documents = await queryAllMatchingSourceDocuments(
-      this.store,
-      this.filters,
-    );
-
-    for (const sourceDocument of documents) {
-      if (shouldDeselect) {
-        this.linkedSourceDocuments.delete(sourceDocument.id);
-      } else {
-        this.linkedSourceDocuments.set(sourceDocument.id, sourceDocument);
-      }
-    }
-  });
 
   get hasResults() {
     return this.sourceDocuments.value?.length > 0;
@@ -353,12 +330,7 @@ class LinkSourceDocumentStep extends Component {
             >
               <Table.content as |Content|>
                 <Content.header>
-                  <th class="au-u-padding-left-small">
-                    <AuCheckbox
-                      @checked={{this.allVisibleSourceDocumentsLinked}}
-                      @disabled={{this.toggleAllSourceDocuments.isRunning}}
-                      @onChange={{perform this.toggleAllSourceDocuments}}
-                    />
+                  <th>
                   </th>
                   <AuDataTableThSortableReverseSortIndicated
                     @field=":no-case:title"

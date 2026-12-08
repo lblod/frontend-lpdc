@@ -70,23 +70,3 @@ export async function querySourceDocuments(store, filters) {
       'passed-by.is-time-specialization-of,generated-by.subject.sessions,types',
   });
 }
-
-// Used for the (de)select all checkbox, limit field to title
-export async function queryAllMatchingSourceDocuments(store, filters) {
-  if (filters.ids?.length === 0) {
-    return [];
-  }
-
-  const documents = await store.query('source-document', {
-    ...buildSourceDocumentQuery({
-      ...filters,
-      page: 0,
-      size: 1000,
-      sort: undefined,
-    }),
-    'fields[resolutions]': 'title',
-    'fields[source-documents]': 'title',
-  });
-
-  return [...documents];
-}

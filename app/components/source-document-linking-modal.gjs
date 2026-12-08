@@ -32,9 +32,7 @@ import PowerSelectMultiple from 'ember-power-select/components/power-select-mult
 import AuPill from '@appuniversum/ember-appuniversum/components/au-pill';
 import AuInput from '@appuniversum/ember-appuniversum/components/au-input';
 import AuDataTableThSortableReverseSortIndicated from './au-data-table-th-sortable-reverse-sort-indicated';
-import {
-  querySourceDocuments,
-} from 'frontend-lpdc/utils/source-document-query';
+import { querySourceDocuments } from 'frontend-lpdc/utils/source-document-query';
 import ResolutionModel from 'frontend-lpdc/models/resolution';
 import { format } from 'date-fns';
 
@@ -410,7 +408,7 @@ class LinkSourceDocumentStep extends Component {
                 {{/if}}
                 <tr>
                   <td colspan="100%" class="au-u-text-center">
-                    Staat je document er niet bij?
+                    Staat het gezochte document niet in de lijst?
                     <AuButton @skin="link" {{on "click" @onAddDocument}}>Voeg je
                       eigen URL of document toe</AuButton>
                   </td>
@@ -589,7 +587,7 @@ class UploadSourceDocumentStep extends Component {
       @closable={{this.isClosable}}
       @padding="none"
       @size="large"
-      @title="Eigen document(en) toevoegen"
+      @title="Voeg document(en) toe"
       as |Modal|
     >
       <Modal.Body>
@@ -606,7 +604,7 @@ class UploadSourceDocumentStep extends Component {
           >
             <div>
               <AuLabel for="source-document-url">
-                URL
+                Voeg links naar documenten toe
               </AuLabel>
               <RemoteUrlEntry
                 id="source-document-url"

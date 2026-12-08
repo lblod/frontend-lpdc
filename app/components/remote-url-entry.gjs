@@ -123,7 +123,7 @@ export default class RemoteUrlEntryComponent extends Component {
         class="au-u-margin-bottom-tiny"
         {{on "click" this.addEntry}}
       >
-        Voeg nieuwe link toe
+        Voeg link toe
       </AuButton>
       <AuHelpText class="au-u-margin-top-tiny">
         Enkel links naar specifieke documenten, geen overzichtspagina's.

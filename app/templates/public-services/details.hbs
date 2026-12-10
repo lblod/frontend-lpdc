@@ -72,29 +72,29 @@
         <Data>
           <:title>
             <span class="au-u-flex au-u-flex--between">
-              Relevante brondocumenten
-              {{#if this.linkedSourceDocuments.length}}
-                <AuButton
-                  @icon="pencil"
-                  @skin="link"
-                  class="au-u-flex-shrink-0"
-                  {{on "click" this.linkSourceDocument}}
-                >Bewerken</AuButton>
-              {{/if}}
+              Brondocumenten
             </span>
           </:title>
           <:content>
             <div class="au-u-flex au-u-flex--column">
               {{#if this.linkedSourceDocuments.length}}
                 <AuButton
+                  @icon="pencil"
                   @skin="link"
+                  class="au-u-padding-left-none au-u-flex-shrink-0"
+                  {{on "click" this.linkSourceDocument}}
+                >Bewerken</AuButton>
+                <AuButton
+                  @skin="link"
+                  class="au-u-padding-left-none"
                   {{on "click" this.openSourceDocumentView}}
-                >{{this.linkedSourceDocuments.length}}
+                >Bekijk
                   {{if
                     (eq this.linkedSourceDocuments.length 1)
                     "brondocument"
                     "brondocumenten"
-                  }}</AuButton>
+                  }}
+                  ({{this.linkedSourceDocuments.length}})</AuButton>
               {{else}}
                 <AuButton
                   @icon="link"

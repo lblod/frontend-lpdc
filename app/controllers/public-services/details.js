@@ -5,7 +5,7 @@ import { dropTask, restartableTask } from 'ember-concurrency';
 import { FEEDBACK_STATUS } from 'frontend-lpdc/models/feedback';
 import { hasConcept } from 'frontend-lpdc/models/public-service';
 import { service } from '@ember/service';
-import DecisionLinkingModalComponent from 'frontend-lpdc/components/decision-linking-modal';
+import SourceDocumentLinkingModalComponent from 'frontend-lpdc/components/source-document-linking-modal';
 
 export default class PublicServicesDetailsController extends Controller {
   @service store;
@@ -16,7 +16,7 @@ export default class PublicServicesDetailsController extends Controller {
 
   @tracked shouldShowUnlinkWarning = false;
   @tracked formHasUnsavedChanges = false;
-  @tracked isDecisionViewOpen = false;
+  @tracked isSourceDocumentViewOpen = false;
   @tracked feedbackSidebarExpanded = false;
   @tracked hasFeedback = false;
   @tracked includeFeedbackHistory = true;
@@ -31,13 +31,13 @@ export default class PublicServicesDetailsController extends Controller {
     this.contextService.removeParentContext(this);
   }
 
-  get linkedDecisions() {
+  get linkedSourceDocuments() {
     return this.model.publicService.hasMany('sourceDocuments').value();
   }
 
   get isFeedbackOpen() {
-    // an open decisions view minimizes the feedback
-    return this.feedbackSidebarExpanded && !this.isDecisionViewOpen;
+    // an open source document view minimizes the feedback
+    return this.feedbackSidebarExpanded && !this.isSourceDocumentViewOpen;
   }
 
   get canLinkConcept() {
@@ -112,28 +112,34 @@ export default class PublicServicesDetailsController extends Controller {
   }
 
   @action
-  linkDecision() {
-    this.modals.open(DecisionLinkingModalComponent, {
+  async linkSourceDocument() {
+    const linked = await this.modals.open(SourceDocumentLinkingModalComponent, {
       publicService: this.model.publicService,
     });
+
+    if (!this.linkedSourceDocuments?.length) {
+      this.isSourceDocumentViewOpen = false; // if no sourceDocuments are linked anymore close the view
+    } else if (linked === true) {
+      this.openSourceDocumentView(); // if a sourceDocument was linked, open the view
+    }
   }
 
   @action
-  openDecisionView() {
-    this.isDecisionViewOpen = true;
+  openSourceDocumentView() {
+    this.isSourceDocumentViewOpen = true;
   }
 
   @action
-  closeDecisionView() {
+  closeSourceDocumentView() {
     this.feedbackSidebarExpanded = false;
-    this.isDecisionViewOpen = false;
+    this.isSourceDocumentViewOpen = false;
   }
 
   @action
   toggleFeedbackSidebar() {
     this.feedbackSidebarExpanded = !this.isFeedbackOpen;
     if (this.feedbackSidebarExpanded) {
-      this.isDecisionViewOpen = false;
+      this.isSourceDocumentViewOpen = false;
     }
   }
 
@@ -146,7 +152,7 @@ export default class PublicServicesDetailsController extends Controller {
   resetSidebar() {
     const { feedbackAvailable } = this.model.publicService;
 
-    this.isDecisionViewOpen = false;
+    this.isSourceDocumentViewOpen = false;
     this.feedbackSidebarExpanded = feedbackAvailable;
     this.hasFeedback = feedbackAvailable;
     this.includeFeedbackHistory = true;

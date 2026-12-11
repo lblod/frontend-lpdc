@@ -35,7 +35,7 @@ import AuDataTableThSortableReverseSortIndicated from './au-data-table-th-sortab
 import { querySourceDocuments } from 'frontend-lpdc/utils/source-document-query';
 import ResolutionModel from 'frontend-lpdc/models/resolution';
 import { format } from 'date-fns';
-import { EXECUTIVE_ORGANEN } from 'frontend-lpdc/models/governing-body-classification-code';
+import { EXCLUDED_ORGANEN } from 'frontend-lpdc/models/governing-body-classification-code';
 import { not } from 'ember-truth-helpers';
 
 class LinkSourceDocumentStep extends Component {
@@ -69,7 +69,7 @@ class LinkSourceDocumentStep extends Component {
       'page[size]': 1000,
     });
     this.governingBodies = governingBodies.filter(
-      (g) => !EXECUTIVE_ORGANEN.includes(g.belongsTo('classification').id()),
+      (g) => !EXCLUDED_ORGANEN.includes(g.belongsTo('classification').id()),
     );
   });
 
